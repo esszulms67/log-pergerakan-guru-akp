@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<title>Log Pergerakan Guru & AKP</title>
+<style>
+:root{--yellow:#ffd21f;--yellow2:#fff3b0;--navy:#12264a;--red:#d92d20;--green:#13834b;--ink:#172033;--muted:#657080}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#ffe45e,#fff8d7 48%,#ffd21f);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#ffca05,#ffe978);text-align:center;padding:22px 14px 18px;border-bottom:5px solid var(--navy)}
+header img{width:104px;height:104px;object-fit:cover;border-radius:24px;box-shadow:0 4px 14px #77550055}
+h1{font-size:clamp(22px,4vw,34px);margin:10px 0 4px;color:var(--navy)}header p{margin:0;font-weight:700;color:#513e00}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff9df;border-bottom:1px solid #e6cf65}
+nav button{white-space:nowrap;border:0;border-radius:12px;padding:11px 15px;background:white;color:var(--navy);font-weight:700;box-shadow:0 2px 6px #0001;cursor:pointer}
+main{max-width:1050px;margin:18px auto;padding:0 12px 40px}.panel{background:#fff;border:1px solid #e7d47a;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #70540016}
+h2{color:var(--navy);margin:0 0 18px;font-size:25px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;border:1px solid #c9cdd3;border-radius:11px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--navy);color:white}.btn.primary{background:var(--green)}.btn.warn{background:#e6a900;color:#1e2633}.btn.danger{background:var(--red)}.btn.light{background:#f0f1f3;color:#202938}
+.small{font-size:13px;color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{max-width:260px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid #ece3bd;text-align:left;vertical-align:top}th{background:#fff3bd;color:#25324c}
+.tablewrap{overflow:auto;border-radius:12px}.tag{display:inline-block;background:#fff0a5;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.hidden{display:none}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fff6ce;border-radius:12px;padding:12px 16px;min-width:130px}.stat b{font-size:23px;color:var(--navy);display:block}
+footer{text-align:center;padding:16px;color:#554500;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}.full{grid-column:auto}table{min-width:760px}}
+@media print{body{background:white}header,nav,.no-print,.actions,.toolbar,footer{display:none!important}.panel{box-shadow:none;border:0;padding:0}main{max-width:none;margin:0;padding:0}table{font-size:10px}th,td{padding:5px}}
+</style>
+</head>
+<body>
+<header>
+<img id="appLogo" src="icon-512.png" alt="Ikon aplikasi">
+<h1 id="schoolTitle">NAMA SEKOLAH</h1>
+<p>LOG PERGERAKAN GURU & ANGGOTA KUMPULAN PELAKSANA (AKP)</p>
+</header>
+<nav class="no-print">
+<button onclick="show('formPanel')">＋ Rekod Baharu</button>
+<button onclick="show('listPanel')">▤ Senarai Rekod</button>
+<button onclick="window.print()">🖨 Cetak / PDF</button>
+<button onclick="show('dataPanel')">💾 Data</button>
+<button onclick="show('settingsPanel')">⚙ Tetapan</button>
+</nav>
+<main>
+<section class="panel" id="formPanel">
+<h2 id="formTitle">Tambah Rekod Pergerakan</h2>
+<form id="recordForm">
+<input type="hidden" id="recordId">
+<div class="grid">
+<div><label for="staffName">Nama Guru / AKP *</label><input id="staffName" required placeholder="Nama penuh"></div>
+<div><label for="staffType">Kategori *</label><select id="staffType" required><option value="Guru">Guru</option><option value="AKP">AKP</option></select></div>
+<div><label for="date">Tarikh *</label><input id="date" type="date" required></div>
+<div><label for="time">Masa</label><input id="time" type="time"></div>
+<div class="full"><label for="activity">Aktiviti / Program *</label><input id="activity" required placeholder="Contoh: Mesyuarat / Urusan rasmi / Kursus"></div>
+<div><label for="place">Tempat</label><input id="place" placeholder="Tempat dituju / lokasi"></div>
+<div><label for="organizer">Anjuran / Pengelola</label><input id="organizer" placeholder="Unit / PPD / JPN / KPM"></div>
+<div class="full"><label for="notes">Catatan</label><textarea id="notes" placeholder="Catatan atau maklumat tambahan"></textarea></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">💾 Simpan Rekod</button><button class="btn light" type="button" onclick="resetForm()">↺ Kosongkan</button></div>
+<p class="small">* Maklumat bertanda bintang wajib diisi.</p>
+</form>
+</section>
+
+<section class="panel hidden" id="listPanel">
+<h2>Senarai Pergerakan</h2>
+<div class="stats"><div class="stat"><span class="small">Jumlah rekod</span><b id="totalCount">0</b></div><div class="stat"><span class="small">Guru</span><b id="teacherCount">0</b></div><div class="stat"><span class="small">AKP</span><b id="akpCount">0</b></div></div>
+<div class="toolbar" style="margin-top:15px"><input id="search" placeholder="Cari nama / aktiviti / tempat" oninput="render()"><select id="filterType" onchange="render()"><option value="">Semua kategori</option><option>Guru</option><option>AKP</option></select><input id="filterMonth" type="month" onchange="render()"></div>
+<div class="tablewrap"><table><thead><tr><th>Bil.</th><th>Nama / Kategori</th><th>Tarikh / Hari</th><th>Masa</th><th>Aktiviti / Program</th><th>Tempat</th><th>Anjuran</th><th>Catatan</th><th class="no-print">Tindakan</th></tr></thead><tbody id="recordRows"></tbody></table></div>
+<p class="small" id="emptyMsg">Belum ada rekod disimpan.</p>
+</section>
+
+<section class="panel hidden" id="dataPanel">
+<h2>Pengurusan Data</h2>
+<p>Data disimpan dalam pelayar/peranti yang digunakan. Buat sandaran secara berkala supaya rekod tidak hilang apabila peranti atau data pelayar ditukar.</p>
+<div class="actions">
+<button class="btn" onclick="exportJSON()">⬇ Sandaran Data (JSON)</button>
+<button class="btn warn" onclick="document.getElementById('importFile').click()">⬆ Pulih Data (JSON)</button>
+<button class="btn" onclick="exportCSV()">📊 Eksport Excel / CSV</button>
+<button class="btn light" onclick="show('listPanel');window.print()">🖨 Cetak / PDF</button>
+<button class="btn danger" onclick="deleteAll()">🗑 Padam Semua Rekod</button>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+</div>
+<p class="small">Nota: Eksport CSV boleh dibuka menggunakan Microsoft Excel atau Google Sheets.</p>
+</section>
+
+<section class="panel hidden" id="settingsPanel">
+<h2>Tetapan Sekolah</h2>
+<div class="grid">
+<div class="full"><label for="schoolName">Nama Sekolah</label><input id="schoolName" placeholder="Contoh: SK / SMK / SJKC / SJKT ..."></div>
+<div class="full"><label for="schoolLogo">Logo Sekolah (pilihan)</label><input id="schoolLogo" type="file" accept="image/*"></div>
+</div>
+<div class="actions"><button class="btn primary" onclick="saveSettings()">💾 Simpan Tetapan</button><button class="btn light" onclick="resetLogo()">Kembali ke ikon aplikasi</button></div>
+<p class="small">Aplikasi ini boleh disesuaikan oleh sekolah rendah, sekolah menengah dan sekolah jenis kebangsaan di seluruh Malaysia.</p>
+</section>
+</main>
+<footer>Log Pergerakan Guru & AKP • Aplikasi boleh disesuaikan untuk kegunaan sekolah di Malaysia</footer>
+<script>
+const KEY='logPergerakanGuruAKP_v1', SETKEY='logPergerakanGuruAKP_settings_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+let settings=JSON.parse(localStorage.getItem(SETKEY)||'{"school":"NAMA SEKOLAH","logo":""}');
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function show(id){['formPanel','listPanel','dataPanel','settingsPanel'].forEach(x=>$(x).classList.add('hidden'));$(id).classList.remove('hidden');if(id==='listPanel')render();if(id==='settingsPanel'){$('schoolName').value=settings.school||''}}
+function dateParts(s){if(!s)return {date:'',day:''};let d=new Date(s+'T12:00:00');return {date:d.toLocaleDateString('ms-MY'),day:d.toLocaleDateString('ms-MY',{weekday:'long'})}}
+function resetForm(){$('recordForm').reset();$('recordId').value='';$('formTitle').textContent='Tambah Rekod Pergerakan'}
+$('recordForm').addEventListener('submit',e=>{e.preventDefault();let id=$('recordId').value;let old=records.find(x=>x.id===id);let r={id:id||String(Date.now()),name:$('staffName').value.trim(),type:$('staffType').value,date:$('date').value,time:$('time').value,activity:$('activity').value.trim(),place:$('place').value.trim(),organizer:$('organizer').value.trim(),notes:$('notes').value.trim(),created:old?.created||new Date().toISOString()};if(id){records=records.map(x=>x.id===id?r:x)}else records.unshift(r);persist();resetForm();alert('Rekod berjaya disimpan.');show('listPanel')});
+function editRecord(id){let r=records.find(x=>x.id===id);if(!r)return;show('formPanel');$('recordId').value=r.id;$('staffName').value=r.name;$('staffType').value=r.type;$('date').value=r.date;$('time').value=r.time;$('activity').value=r.activity;$('place').value=r.place;$('organizer').value=r.organizer;$('notes').value=r.notes;$('formTitle').textContent='Kemaskini Rekod Pergerakan';window.scrollTo(0,0)}
+function deleteRecord(id){if(confirm('Padam rekod ini?')){records=records.filter(x=>x.id!==id);persist()}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let q=($('search')?.value||'').toLowerCase(),t=$('filterType')?.value||'',m=$('filterMonth')?.value||'';let list=records.filter(r=>(!t||r.type===t)&&(!m||r.date.startsWith(m))&&[r.name,r.activity,r.place,r.organizer,r.notes].join(' ').toLowerCase().includes(q));$('totalCount').textContent=records.length;$('teacherCount').textContent=records.filter(r=>r.type==='Guru').length;$('akpCount').textContent=records.filter(r=>r.type==='AKP').length;$('recordRows').innerHTML=list.map((r,i)=>{let p=dateParts(r.date);return `<tr><td>${i+1}</td><td><b>${esc(r.name)}</b><br><span class="tag">${esc(r.type)}</span></td><td>${p.date}<br><small>${p.day}</small></td><td>${esc(r.time)}</td><td>${esc(r.activity)}</td><td>${esc(r.place)}</td><td>${esc(r.organizer)}</td><td>${esc(r.notes)}</td><td class="no-print"><button class="btn warn" onclick="editRecord('${r.id}')">Edit</button> <button class="btn danger" onclick="deleteRecord('${r.id}')">Padam</button></td></tr>`}).join('');$('emptyMsg').style.display=list.length?'none':'block'}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportJSON(){download('Sandaran_Log_Pergerakan_Guru_AKP.json',JSON.stringify({version:1,school:settings.school,records},null,2),'application/json')}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result),arr=Array.isArray(d)?d:d.records;if(!Array.isArray(arr))throw Error();if(confirm('Gantikan rekod semasa dengan '+arr.length+' rekod daripada fail sandaran?')){records=arr;persist();alert('Data berjaya dipulihkan.')}}catch(x){alert('Fail tidak sah atau format tidak disokong.')}e.target.value=''};rd.readAsText(f)}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let heads=['Nama','Kategori','Tarikh','Hari','Masa','Aktiviti / Program','Tempat','Anjuran / Pengelola','Catatan'];let rows=records.map(r=>[r.name,r.type,r.date,dateParts(r.date).day,r.time,r.activity,r.place,r.organizer,r.notes]);let csv='\ufeff'+[heads,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');download('Log_Pergerakan_Guru_AKP.csv',csv,'text/csv;charset=utf-8')}
+function deleteAll(){if(confirm('Anda pasti mahu memadam SEMUA rekod? Buat sandaran terlebih dahulu.')){records=[];persist()}}
+function saveSettings(){settings.school=$('schoolName').value.trim()||'NAMA SEKOLAH';localStorage.setItem(SETKEY,JSON.stringify(settings));applySettings();alert('Tetapan sekolah disimpan.')}
+function applySettings(){$('schoolTitle').textContent=settings.school||'NAMA SEKOLAH';if(settings.logo)$('appLogo').src=settings.logo}
+function resetLogo(){settings.logo='';localStorage.setItem(SETKEY,JSON.stringify(settings));$('appLogo').src='icon-512.png'}
+$('schoolLogo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{settings.logo=rd.result;};rd.readAsDataURL(f);});
+applySettings();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
