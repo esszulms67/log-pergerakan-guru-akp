@@ -23,10 +23,10 @@ textarea{min-height:90px;resize:vertical}.full{grid-column:1/-1}.actions{display
 .small{font-size:13px;color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{max-width:260px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;border-bottom:1px solid #ece3bd;text-align:left;vertical-align:top}th{background:#fff3bd;color:#25324c}
 .tablewrap{overflow:auto;border-radius:12px}.tag{display:inline-block;background:#fff0a5;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
-.hidden{display:none}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fff6ce;border-radius:12px;padding:12px 16px;min-width:130px}.stat b{font-size:23px;color:var(--navy);display:block}
+.hidden{display:none!important}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#fff6ce;border-radius:12px;padding:12px 16px;min-width:130px}.stat b{font-size:23px;color:var(--navy);display:block}
 footer{text-align:center;padding:16px;color:#554500;font-size:12px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}.full{grid-column:auto}table{min-width:760px}}
-@media print{body{background:white}header,nav,.no-print,.actions,.toolbar,footer{display:none!important}.panel{box-shadow:none;border:0;padding:0}main{max-width:none;margin:0;padding:0}table{font-size:10px}th,td{padding:5px}}
+@page{size:A4 landscape;margin:12mm}@media print{body{background:white;color:black}nav,.no-print,.actions,.toolbar,footer,.stats,#formPanel,#dataPanel,#settingsPanel,#lockPanel{display:none!important}header{display:block!important;background:white;border-bottom:2px solid black;padding:0 0 10px;margin-bottom:12px}header img{width:65px;height:65px;object-fit:contain;border-radius:0;box-shadow:none}header h1{font-size:19px;color:black}header p{font-size:13px;color:black}#listPanel{display:block!important;box-shadow:none;border:0;padding:0}#listPanel h2{font-size:14px;text-align:center}main{max-width:none;margin:0;padding:0}.tablewrap{overflow:visible}table{width:100%;min-width:0;font-size:10px;table-layout:fixed}th,td{padding:5px;border:1px solid #888;overflow-wrap:anywhere}th{background:#eee;color:black}th:first-child{width:5%}thead{display:table-header-group}tr{break-inside:avoid}body.locked header,body.locked main{display:none!important}}
 </style>
 </head>
 <body>
@@ -38,10 +38,12 @@ footer{text-align:center;padding:16px;color:#554500;font-size:12px}
 <nav class="no-print">
 <button onclick="show('formPanel')">＋ Rekod Baharu</button>
 <button onclick="show('listPanel')">▤ Senarai Rekod</button>
-<button onclick="window.print()">🖨 Cetak / PDF</button>
+<button onclick="printRecords()">🖨 Cetak / PDF</button>
 <button onclick="show('dataPanel')">💾 Data</button>
 <button onclick="show('settingsPanel')">⚙ Tetapan</button>
+<button style="color:#b42318" onclick="logout()">↪ Log Keluar</button>
 </nav>
+<section id="lockPanel" class="panel hidden no-print" style="max-width:460px;margin:24px auto;text-align:center"><h2>Anda telah log keluar</h2><p>Rekod kekal pada peranti ini. Tiada pengesahan kata laluan dalam versi setempat.</p><button class="btn primary" onclick="loginAgain()">Masuk Semula</button></section>
 <main>
 <section class="panel" id="formPanel">
 <h2 id="formTitle">Tambah Rekod Pergerakan</h2>
@@ -77,7 +79,7 @@ footer{text-align:center;padding:16px;color:#554500;font-size:12px}
 <button class="btn" onclick="exportJSON()">⬇ Sandaran Data (JSON)</button>
 <button class="btn warn" onclick="document.getElementById('importFile').click()">⬆ Pulih Data (JSON)</button>
 <button class="btn" onclick="exportCSV()">📊 Eksport Excel / CSV</button>
-<button class="btn light" onclick="show('listPanel');window.print()">🖨 Cetak / PDF</button>
+<button class="btn light" onclick="printRecords()">🖨 Cetak / PDF</button>
 <button class="btn danger" onclick="deleteAll()">🗑 Padam Semua Rekod</button>
 <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
 </div>
@@ -119,7 +121,11 @@ function saveSettings(){settings.school=$('schoolName').value.trim()||'NAMA SEKO
 function applySettings(){$('schoolTitle').textContent=settings.school||'NAMA SEKOLAH';if(settings.logo)$('appLogo').src=settings.logo}
 function resetLogo(){settings.logo='';localStorage.setItem(SETKEY,JSON.stringify(settings));$('appLogo').src='icon-512.png'}
 $('schoolLogo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{settings.logo=rd.result;};rd.readAsDataURL(f);});
-applySettings();render();
+function printRecords(){if(document.body.classList.contains('locked'))return;show('listPanel');window.print()}
+function setLocked(v){document.body.classList.toggle('locked',v);document.querySelector('nav').classList.toggle('hidden',v);document.querySelector('main').classList.toggle('hidden',v);$('lockPanel').classList.toggle('hidden',!v);sessionStorage.setItem('akp_locked',v?'1':'0')}
+function logout(){if(confirm('Log keluar daripada paparan aplikasi? Rekod tidak akan dipadam.')){resetForm();setLocked(true)}}
+function loginAgain(){setLocked(false);show('formPanel')}
+applySettings();render();setLocked(sessionStorage.getItem('akp_locked')==='1');
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
